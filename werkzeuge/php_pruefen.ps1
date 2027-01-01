@@ -10,7 +10,9 @@
 #   3. Probeinstallation: php.ini wie install_production.ps1 (gleiche Erweiterungen,
 #      OPcache), php -m pruefen, dann Apache + mod_fcgid aus manifest.json starten
 #      und eine Testseite ueber php-cgi abrufen.
-#   4. Nur wenn alles klappt: Eintrag in manifest.json anpassen.
+#   4. Nur wenn alles klappt: Eintrag in manifest.json anpassen (Spiegel-URL zuerst, dann das
+#      Archiv von php.net). Die ZIP steht in zusammenfassung.json unter "spiegel",
+#      ergebnis_melden.ps1 laedt sie ins Release pakete-<Datum>.
 #
 # Ergebnis im -ErgebnisOrdner:
 #   zusammenfassung.json  {geaendert, versionen[], fehler[], titel, zweig, sicherheit}
@@ -26,6 +28,7 @@ param(
     [string]$ManifestPfad   = (Join-Path $PSScriptRoot "..\manifest.json"),
     [string]$ArbeitsOrdner  = (Join-Path $env:TEMP "interlake-stack-pruefen"),
     [string]$ErgebnisOrdner = (Join-Path $env:TEMP "interlake-stack-ergebnis"),
+    [string]$Repo           = "furrerservices/interlake-stack",
     [int]$ProbePort         = 18080,
     [switch]$NurProbe,
     [switch]$VcRedistInstallieren
@@ -112,6 +115,7 @@ foreach ($k in $Kandidaten) {
         if (-not $festApache) { $z = Hole-FestgelegtesApache $Manifest; $festApache = Bereite-Apache $z.apache $z.fcgid }
         Pruefe-PhpUeberApache $festApache $phpDir $k.neu
         Log "PHP $($k.build): Probe bestanden."
+        $k | Add-Member -NotePropertyName zip -NotePropertyValue $zipPfad
         $Uebernommen += $k
     } catch {
         $msg = $_.Exception.Message
@@ -121,6 +125,8 @@ foreach ($k in $Kandidaten) {
 }
 
 $heute = (Get-Date).ToString("yyyy-MM-dd")
+$tag = "pakete-$heute"
+$spiegel = @()
 $geaendert = $false
 if (-not $NurProbe -and $Uebernommen.Count -gt 0) {
     foreach ($k in $Uebernommen) {
@@ -138,12 +144,14 @@ if (-not $NurProbe -and $Uebernommen.Count -gt 0) {
             version       = $k.neu
             build         = $k.build
             datei         = $k.datei
-            urls          = @($k.urls)
+            # Nicht /releases/<datei>: php.net entfernt sie dort beim naechsten Release (404)
+            urls          = @("https://github.com/$Repo/releases/download/$tag/$($k.datei)", ($PhpArchivUrl -f $k.datei))
             sha256        = $k.sha256
             festgelegt_am = $heute
             sicherheit    = [bool]$k.sicherheit
             grund         = $grund
         }
+        $spiegel += [pscustomobject][ordered]@{ tag = $tag; datei = $k.datei; pfad = $k.zip }
     }
     Schreibe-Utf8OhneBom $ManifestPfad ((JsonWert $Manifest 0) + "`n")
     $geaendert = $true
@@ -180,7 +188,7 @@ $zus = [pscustomobject][ordered]@{
     sicherheit = $sicherheit
     versionen  = @($versionen)
     fehler     = @($Fehler | ForEach-Object { "PHP $($_.version): $($_.fehler)" })
-    spiegel    = @()
+    spiegel    = @($spiegel)
 }
 Schreibe-Utf8OhneBom (Join-Path $ErgebnisOrdner "zusammenfassung.json") ((JsonWert $zus 0) + "`n")
 Schreibe-Utf8OhneBom (Join-Path $ErgebnisOrdner "bericht.md") (($md -join "`n") + "`n")

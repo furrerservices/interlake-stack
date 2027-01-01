@@ -43,7 +43,7 @@ jobs:
         shell: pwsh
         run: |
           $nurProbe = '${{ inputs.nur_probe }}' -eq 'true'
-          ./werkzeuge/php_pruefen.ps1 -ManifestPfad manifest.json `
+          ./werkzeuge/php_pruefen.ps1 -ManifestPfad manifest.json -Repo "${{ github.repository }}" `
             -ArbeitsOrdner "$env:RUNNER_TEMP\stack" -ErgebnisOrdner "$env:RUNNER_TEMP\ergebnis" `
             -VcRedistInstallieren -NurProbe:$nurProbe
 
@@ -99,3 +99,30 @@ jobs:
         if: github.event_name == 'schedule'
         shell: pwsh
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/stack-pruefen.yml/enable"
+
+  # Liefert jede Adresse in manifest.json noch die festgelegte Datei? (Issue, wenn nicht)
+  links:
+    needs: [php, apache]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # inkl. der Commits aus diesem Lauf
+
+      - name: Download-Adressen pruefen
+        shell: pwsh
+        run: |
+          $melden = '${{ inputs.nur_probe }}' -ne 'true'
+          ./werkzeuge/links_pruefen.ps1 -ManifestPfad manifest.json -ArbeitsOrdner "$env:RUNNER_TEMP/links" `
+            -ErgebnisOrdner "$env:RUNNER_TEMP/ergebnis" -Melden:$melden
+
+      - name: Bericht
+        if: always()
+        shell: pwsh
+        run: |
+          $b = "$env:RUNNER_TEMP/ergebnis/bericht.md"
+          if (Test-Path $b) { "## Download-Adressen" | Add-Content $env:GITHUB_STEP_SUMMARY; Get-Content $b | Add-Content $env:GITHUB_STEP_SUMMARY }

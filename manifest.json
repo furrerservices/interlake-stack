@@ -16,7 +16,7 @@
                     "build": "8.3.38",
                     "datei": "php-8.3.38-nts-Win32-vs16-x64.zip",
                     "urls": [
-                        "https://downloads.php.net/~windows/releases/php-8.3.38-nts-Win32-vs16-x64.zip",
+                        "https://github.com/furrerservices/interlake-stack/releases/download/pakete-2027-01-01/php-8.3.38-nts-Win32-vs16-x64.zip",
                         "https://downloads.php.net/~windows/releases/archives/php-8.3.38-nts-Win32-vs16-x64.zip"
                     ],
                     "sha256": "609140c75d5a7af995ab350be3f5a0013940b9c36bfb5d7396ce11c94a50ca03",
@@ -29,7 +29,7 @@
                     "build": "8.4.29",
                     "datei": "php-8.4.29-nts-Win32-vs17-x64.zip",
                     "urls": [
-                        "https://downloads.php.net/~windows/releases/php-8.4.29-nts-Win32-vs17-x64.zip",
+                        "https://github.com/furrerservices/interlake-stack/releases/download/pakete-2027-01-01/php-8.4.29-nts-Win32-vs17-x64.zip",
                         "https://downloads.php.net/~windows/releases/archives/php-8.4.29-nts-Win32-vs17-x64.zip"
                     ],
                     "sha256": "ed349675f2a8d34dd19867285465ee594e24157c4969c1fe7538366892f0eaa6",
@@ -42,7 +42,7 @@
                     "build": "8.5.14",
                     "datei": "php-8.5.14-nts-Win32-vs17-x64.zip",
                     "urls": [
-                        "https://downloads.php.net/~windows/releases/php-8.5.14-nts-Win32-vs17-x64.zip",
+                        "https://github.com/furrerservices/interlake-stack/releases/download/pakete-2027-01-01/php-8.5.14-nts-Win32-vs17-x64.zip",
                         "https://downloads.php.net/~windows/releases/archives/php-8.5.14-nts-Win32-vs17-x64.zip"
                     ],
                     "sha256": "4cebe0d74f4945e2713062466d5d7cd32c50868ea38bc5606fe95360d582d8ae",

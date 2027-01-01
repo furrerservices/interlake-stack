@@ -7,12 +7,12 @@ Festgelegte Versionen der Programme, die eine Interlake-Installation unter Windo
   `install_production.ps1` aus dem Interlake-Repo liest diese Datei, lädt jedes Paket selbst und bricht ab,
   wenn die Prüfsumme nicht stimmt.
 - **Releases** (`pakete-JJJJ-MM-TT`) — unveränderte Kopien von Paketen, deren Anbieter alte Versionen
-  nicht dauerhaft anbieten (Apache Lounge, mod_fcgid) oder zeitweise nicht erreichbar sind (NSSM).
-  PHP, MariaDB, MinGit, Composer, CA-Bündel und mkcert werden direkt beim Anbieter geladen (dauerhafte Archiv-Links).
+  nicht dauerhaft unter derselben Adresse anbieten (PHP, Apache Lounge, mod_fcgid) oder zeitweise nicht erreichbar sind (NSSM).
+  MariaDB, MinGit, Composer, CA-Bündel und mkcert werden direkt beim Anbieter geladen (dauerhafte Archiv-Links).
 
 ## Automatisch geprüft: GitHub-Lauf „Stack pruefen“
 
-Täglich um 04:17 UTC (`.github/workflows/stack-pruefen.yml`): zuerst PHP, danach Apache Lounge.
+Täglich um 04:17 UTC (`.github/workflows/stack-pruefen.yml`): zuerst PHP, danach Apache Lounge, zuletzt alle Download-Adressen.
 Gemeinsame Teile (Download, Probeinstallation, JSON) in `werkzeuge/gemeinsam.ps1`.
 
 ### PHP (`werkzeuge/php_pruefen.ps1`)
@@ -23,7 +23,8 @@ Gemeinsame Teile (Download, Probeinstallation, JSON) in `werkzeuge/gemeinsam.ps1
 2. Download, SHA-256 gegen die Angabe von downloads.php.net.
 3. Probeinstallation auf einem frischen Windows: `php.ini` wie `install_production.ps1` (gleiche Erweiterungen,
    OPcache), `php -m`, dann Apache + mod_fcgid aus diesem Manifest starten und eine Testseite über `php-cgi` abrufen.
-4. Bestanden → `manifest.json` anpassen. `version` = Basisversion (so meldet sich PHP), `build` = Windows-Build,
+4. Bestanden → Datei ins Release `pakete-<Datum>` (Spiegel, erste Adresse; zweite = Archiv von php.net),
+   `manifest.json` anpassen. `version` = Basisversion (so meldet sich PHP), `build` = Windows-Build,
    `sicherheit` = Sicherheits-Release laut php.net.
 
 ### Apache + mod_fcgid (`werkzeuge/apache_pruefen.ps1`)
@@ -38,6 +39,13 @@ Gemeinsame Teile (Download, Probeinstallation, JSON) in `werkzeuge/gemeinsam.ps1
    weil dann `vc_redist.mindestversion` angepasst werden muss.
 4. Probe: neues httpd/mod_fcgid mit **jeder** festgelegten PHP-Reihe, `httpd -v`, Testseite über php-cgi.
 5. Bestanden → Datei ins Release `pakete-<Datum>` (Spiegel, erste Download-Adresse), `manifest.json` anpassen.
+
+### Download-Adressen (`werkzeuge/links_pruefen.ps1`)
+
+Lädt jede Adresse aus `manifest.json` und vergleicht die SHA-256. Ist eine Adresse tot (404/410), liefert sie eine
+andere Datei oder funktioniert bei einem Paket gar keine mehr: Issue „Download-Adresse defekt: …“ (Mail). Es schliesst
+sich selbst, sobald alles wieder stimmt. Eine vorübergehende Störung einer von mehreren Adressen steht nur im Bericht.
+Lokal: `powershell -ExecutionPolicy Bypass -File werkzeuge\links_pruefen.ps1` (meldet nichts, endet bei Fehlern mit Exit-Code 1).
 
 ### Ergebnis
 
@@ -65,5 +73,5 @@ Lokal: `powershell -ExecutionPolicy Bypass -File werkzeuge\php_pruefen.ps1 -NurP
 ## Lizenzen
 
 Die gespiegelten Dateien sind unverändert. Apache HTTP Server und mod_fcgid stehen unter der
-Apache License 2.0 (LICENSE/NOTICE liegen in den Archiven), NSSM ist Public Domain.
+Apache License 2.0 (LICENSE/NOTICE liegen in den Archiven), PHP unter seiner eigenen Lizenz (`license.txt` im Archiv), NSSM ist Public Domain.
 Builds: Apache Lounge (https://www.apachelounge.com), NSSM (https://nssm.cc).
